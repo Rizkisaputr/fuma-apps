@@ -996,6 +996,7 @@ class Show extends Component
             'playSession' => $session,
             'attendances' => $attendances,
             'attendedMembers' => $attendances->pluck('member')->filter(),
+            'playerRows' => $playerRows,
             'currentGame' => $games->firstWhere('status', 'playing'),
             'waitingGames' => $games->where('status', 'waiting')->values(),
             'completedGames' => $games->where('status', 'completed')->sortByDesc('game_number')->values(),

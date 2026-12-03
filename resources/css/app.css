@@ -790,6 +790,30 @@ a { color: inherit; text-decoration: none; }
 .game-section-heading h2,
 .game-column-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 1.4rem; font-weight: 500; }
 .game-column-heading > span { color: var(--muted); font-size: .75rem; font-weight: 800; }
+.session-detail:has(> .game-fab) { padding-bottom: 3.5rem; }
+.game-fab {
+    position: fixed;
+    right: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right));
+    bottom: calc(var(--game-fab-nav-height, var(--game-fab-default-nav-height, 0px)) + max(.75rem, env(safe-area-inset-bottom)));
+    z-index: 35;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(11, 42, 32, .24);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+}
+.session-detail:has(> .member-modal-backdrop) > .game-fab {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(.5rem);
+    transition: none;
+}
+.game-fab:focus-visible { outline: 2px solid var(--green-900); outline-offset: 3px; }
+@media (max-width: 900px) {
+    .game-fab { --game-fab-default-nav-height: calc(3.85rem + max(.45rem, env(safe-area-inset-bottom))); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .game-fab { transition: none; }
+}
 .game-guidance { margin: .8rem 1rem 0; padding: .7rem .85rem; border: 1px dashed #d9d2c4; border-radius: .65rem; color: var(--muted); font-size: .8rem; }
 .player-state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; padding: 1rem; }
 .player-state { overflow: hidden; min-width: 0; border: 1px solid var(--cream-200); border-radius: .8rem; background: var(--white); }
@@ -889,11 +913,19 @@ a { color: inherit; text-decoration: none; }
 .game-format-summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .8rem; border-radius: .65rem; color: var(--green-800); background: var(--cream-100); font-size: .74rem; }
 .game-format-summary span { color: var(--muted); }
 .team-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.team-picker { display: grid; gap: .7rem; margin: 0; padding: .9rem; border: 1px solid var(--cream-200); border-radius: .8rem; background: var(--white); }
+.team-picker { display: grid; min-width: 0; gap: .7rem; margin: 0; padding: .9rem; border: 1px solid var(--cream-200); border-radius: .8rem; background: var(--white); }
 .team-picker legend { padding: 0 .35rem; color: var(--green-800); font-weight: 850; }
 .team-picker--a { border-top: 3px solid var(--gold-500); }
 .team-picker--b { border-top: 3px solid var(--green-700); }
 .member-field select { width: 100%; min-height: 2.85rem; padding: .55rem .75rem; border: 1px solid #d9d2c4; border-radius: .65rem; color: var(--ink); background: var(--white); }
+.team-picker select {
+    min-width: 0;
+    color: var(--green-950);
+    background: var(--cream-50);
+    font-size: .875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
 .member-field select:focus { border-color: var(--gold-500); outline: none; box-shadow: 0 0 0 3px rgba(200, 154, 61, .12); }
 .member-field .rotation-selection { color: var(--green-700); font-size: .7rem; line-height: 1.35; }
 .member-field .rotation-selection.is-warning { color: #8a5a16; }
@@ -954,7 +986,6 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 700px) {
     .rotation-counter-heading { align-items: flex-start; flex-direction: column; }
     .game-section-heading { align-items: stretch; flex-direction: column; }
-    .game-section-heading .primary-action { width: 100%; }
     .game-history-list > article { grid-template-columns: auto minmax(0, 1fr) auto; }
     .history-team:nth-of-type(4) { grid-column: 2 / 3; }
     .history-score { grid-column: 3; grid-row: 1 / span 2; }

@@ -1,4 +1,4 @@
-<div>
+<div class='session-detail'>
     @php($statusLabel = match ($playSession->status) { 'planned' => 'Terencana', 'active' => 'Aktif', 'completed' => 'Selesai' })
 
     <a class='back-link' href='{{ route('sessions.index') }}' wire:navigate><span aria-hidden='true'>←</span> Semua sesi</a>
@@ -55,9 +55,6 @@
                 <p class='eyebrow'>ROTASI PEMAIN</p>
                 <h2>Status pemain hadir</h2>
             </div>
-            @if ($playSession->status !== 'completed')
-                <button class='primary-action' type='button' wire:click='openCreateGameForm' @disabled($attendedMembers->count() < 4)>Atur Game Baru</button>
-            @endif
         </header>
 
         @if ($attendedMembers->count() < 4)
@@ -253,6 +250,19 @@
         </section>
     </div>
 
+    @if ($playSession->status !== 'completed')
+        <button
+            class='primary-action game-fab'
+            type='button'
+            aria-haspopup='dialog'
+            aria-controls='game-form-dialog'
+            wire:key='game-fab'
+            wire:click='openCreateGameForm'
+            x-data='gameFab'
+            @disabled($attendedMembers->count() < 4)
+        ><span aria-hidden='true'>+</span> Tambah Game</button>
+    @endif
+
     @if ($showSessionTypeForm)
         <div class='member-modal-backdrop' wire:click.self='closeSessionTypeForm'>
             <section class='member-modal session-details-modal' role='dialog' aria-modal='true' aria-labelledby='session-details-title'>
@@ -270,10 +280,11 @@
 
     @if ($showGameForm)
         @php($memberLookup = $attendedMembers->keyBy('id'))
+        @php($playerOptions = $playerRows->whereNotNull('member'))
         @php($previewA = collect($teamA)->map(fn ($id) => $memberLookup->get((int) $id)?->name)->filter()->join(' & '))
         @php($previewB = collect($teamB)->map(fn ($id) => $memberLookup->get((int) $id)?->name)->filter()->join(' & '))
         <div class='member-modal-backdrop' wire:click.self='closeGameForm'>
-            <section class='member-modal game-modal' role='dialog' aria-modal='true' aria-labelledby='game-form-title'>
+            <section class='member-modal game-modal' id='game-form-dialog' role='dialog' aria-modal='true' aria-labelledby='game-form-title'>
                 <header>
                     <div><p class='eyebrow'>SUSUNAN MANUAL</p><h2 id='game-form-title'>{{ $editingGameId ? 'Koreksi Pemain' : 'Atur Game Baru' }}</h2></div>
                     <button class='modal-close' type='button' wire:click='closeGameForm' aria-label='Tutup formulir'>&times;</button>
@@ -301,8 +312,10 @@
                                         <span>Pemain {{ $slot + 1 }}</span>
                                         <select wire:model.live='{{ $model }}.{{ $slot }}'>
                                             <option value=''>Pilih pemain</option>
-                                            @foreach ($attendedMembers as $member)
-                                                <option value='{{ $member->id }}'>{{ $member->name }} &mdash; {{ ucfirst($member->skill_level) }}</option>
+                                            @foreach ($playerOptions as $player)
+                                                @php($member = $player['member'])
+                                                @php($rotationLabel = $player['last_game_number'] ? $player['completed_games'].'× main · '.$player['rested_games'].'× skip' : 'Belum main')
+                                                <option value='{{ $member->id }}'>{{ $member->name }} &mdash; {{ $rotationLabel }}</option>
                                             @endforeach
                                         </select>
                                     </label>

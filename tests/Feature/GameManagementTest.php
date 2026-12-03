@@ -453,7 +453,7 @@ class GameManagementTest extends TestCase
 
     public function test_player_rotation_shows_a_simple_rest_count(): void
     {
-        [$session, $members] = $this->sessionWithAttendees(8);
+        [$session, $members] = $this->sessionWithAttendees(9);
 
         $createCompletedGame = function (int $number, array $players) use ($session): void {
             $game = Game::query()->create([
@@ -492,7 +492,8 @@ class GameManagementTest extends TestCase
             ->assertSee('1 game')
             ->assertSee('Sudah di-skip')
             ->call('openCreateGameForm')
-            ->assertSeeHtml($members[0]->name.' &mdash; '.ucfirst($members[0]->skill_level));
+            ->assertSeeHtml($members[0]->name.' &mdash; 2× main · 1× skip</option>')
+            ->assertSeeHtml($members[8]->name.' &mdash; Belum main</option>');
     }
 
     /** @return array{PlaySession, array<int, Member>} */
